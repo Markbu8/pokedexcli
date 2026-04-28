@@ -44,12 +44,12 @@ func (c *Cache) reapLoop(interval time.Duration) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 	for range ticker.C {
+		c.mu.Lock()
 		for key, entry := range c.data {
 			if time.Since(entry.createdAt) > interval {
-				c.mu.Lock()
 				delete(c.data, key)
-				c.mu.Unlock()
 			}
 		}
+		c.mu.Unlock()
 	}
 }
